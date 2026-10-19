@@ -89,7 +89,7 @@ module testbench;
     reg [23:0]in_eq;
     wire [23:0]out_eq;
 
-    top_module uut(.in_ADC(in_adc), .in_EQ(in_eq), .out_EQ(out_eq));
+    eq_amp_top uut(.in_ADC(in_adc), .in_EQ(in_eq), .out_EQ(out_eq));
 
     initial 
         begin
