@@ -1,13 +1,13 @@
-//Date - 22 - 08 - 2026
+//Date - 14 - 10 - 2026
 
-//LPF - 0 to 250Hz
+//LPF - 20Hz to 250Hz
 //BPF - 250Hz to 4KHz
 //HPF - 4KHz to 20KHz
 
 `timescale 1ns/1ps
 
-//LPF - 20Hz to 250Hz
-module LPF (
+//HPF - 4KHz onwards
+module HPF (
     input clk,
     input rst,
     input sample_en,
@@ -16,9 +16,9 @@ module LPF (
 );
 
     // Coefficients: Q2.16, 18-bit two's complement
-    parameter signed [17:0] b0 = 18'h00EA5;
-    parameter signed [17:0] b1 = 18'h01D49;
-    parameter signed [17:0] b2 = 18'h00EA5;
+    parameter signed [17:0] b0 = 18'h0AAA9;
+    parameter signed [17:0] b1 = 18'h2AAAE;
+    parameter signed [17:0] b2 = 18'h0AAA9;
     parameter signed [17:0] a1 = 18'h2C7F8;   
     parameter signed [17:0] a2 = 18'h0729B;   
 
@@ -71,7 +71,7 @@ module tb;
     integer outfile;
     reg [23:0] sample;
 
-    LPF dut (
+    HPF dut (
         .clk(clk),
         .rst(rst),
         .sample_en(sample_en),
@@ -88,8 +88,8 @@ module tb;
         sample_en = 0;
         in  = 0;
 
-        infile  = $fopen("input_lpf.txt", "r");
-        outfile = $fopen("output_lpf.txt", "w");
+        infile  = $fopen("input.txt", "r");
+        outfile = $fopen("output.txt", "w");
 
         if (infile == 0) begin
             $display("ERROR: Could not open input.txt");

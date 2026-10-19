@@ -6,7 +6,7 @@
 
 `timescale 1ns/1ps
 
-//LPF - 20Hz to 250Hz
+//LPF - Upto 250Hz
 module LPF (
     input clk,
     input rst,

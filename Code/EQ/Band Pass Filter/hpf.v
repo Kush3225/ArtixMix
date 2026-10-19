@@ -6,8 +6,8 @@
 
 `timescale 1ns/1ps
 
-//LPF - 20Hz to 250Hz
-module HPF (
+//HPF - 250Hz onwards
+module HPF_BPF (
     input clk,
     input rst,
     input sample_en,
@@ -71,7 +71,7 @@ module tb;
     integer outfile;
     reg [23:0] sample;
 
-    HPF dut (
+    HPF_BPF dut (
         .clk(clk),
         .rst(rst),
         .sample_en(sample_en),

@@ -1,15 +1,15 @@
 //Date - 20-08-2026
 
-module top_module (
+module eq_amp_top (
     input [11:0]in_ADC,
-    input [23:0]in_EQ,
-    output [23:0]out_EQ // Given to EQ Top Module
+    input [23:0]in_filter,
+    output [23:0]out_adder // Given to Adder
 );
 
     wire [3:0]out_adc;
 
     ADC_reducer A1(.in(in_ADC), .out(out_adc));
-    eq_amp AMP(.in(in_EQ), .control(out_adc), .out(out_EQ));
+    eq_amp AMP(.in(in_filter), .control(out_adc), .out(out_adder));
     
 endmodule
 
@@ -26,13 +26,13 @@ endmodule
 
 
 module eq_amp (
-    input [23:0]in, //input from EQ Card after filtering
+    input  signed [23:0]in, //input from EQ Card after filtering
     input [3:0]control, //input from ADC_reducer
-    output [23:0]out
+    output signed [23:0]out
 );
 
-    reg [41:0]temp;
-    reg [17:0]gain;
+    reg signed [41:0]temp;
+    reg signed [17:0]gain;
 
     parameter  vol_0 =  4'b0000;
     parameter DB_Neg6_duplicate = 4'b0001;
