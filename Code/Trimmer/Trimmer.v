@@ -1,7 +1,7 @@
 //Date - 20-08-2026
 //Making it a Trimmer -> -4 db to -60 db
 
-module top_module (
+module trimmer_top (
     input [11:0]in_ADC,
     input [15:0]in_SDC,
     output [23:0]out_vol // Given to EQ
@@ -94,7 +94,7 @@ module testbench;
     reg [15:0]in_sdc;
     wire [23:0]out_vol;
 
-    top_module uut(.in_ADC(in_adc), .in_SDC(in_sdc), .out_vol(out_vol));
+    trimmer_top uut(.in_ADC(in_adc), .in_SDC(in_sdc), .out_vol(out_vol));
 
     initial 
         begin
