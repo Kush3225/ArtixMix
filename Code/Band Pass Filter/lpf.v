@@ -10,6 +10,7 @@
 module LPF (
     input clk,
     input rst,
+    input sample_en,
     input  signed [23:0] in,       // Q1.23
     output reg signed [23:0] out   // Q1.23
 );
@@ -46,7 +47,7 @@ module LPF (
             adder2  <= 0;
             out <= 0;
         end
-        else begin
+        else if(sample_en) begin
             adder1  <= zero1 - pole1 + adder2;
             adder2  <= zero2 - pole2;
             out <= y_q;
@@ -62,6 +63,7 @@ module tb;
 
     reg clk;
     reg rst;
+    reg sample_en;
     reg signed [23:0] in;
     wire signed [23:0] out;
 
@@ -72,6 +74,7 @@ module tb;
     LPF dut (
         .clk(clk),
         .rst(rst),
+        .sample_en(sample_en),
         .in(in),
         .out(out)
     );
@@ -82,6 +85,7 @@ module tb;
     initial begin
         clk = 0;
         rst = 1;
+        sample_en = 0;
         in  = 0;
 
         infile  = $fopen("input_lpf.txt", "r");
@@ -104,7 +108,7 @@ module tb;
         while ($fscanf(infile, "%b\n", sample) == 1) begin
             @(negedge clk);
             in = sample;
-
+            sample_en = 1;
             @(posedge clk);
             #1;
             $fwrite(outfile, "%b\n", out);
