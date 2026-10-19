@@ -15,11 +15,11 @@ module eq_top (
 
     reg signed [23:0] out_lpf_amp_delayed, out_hpf_amp_delayed;
 
-    LPF lpf(.clk(clk), .rst(rst), .sample_en(sample_en), .in(in), .out(out_lpf));
-    HPF hpf(.clk(clk), .rst(rst), .sample_en(sample_en), .in(in), .out(out_hpf));
+    lpf lpf(.clk(clk), .rst(rst), .sample_en(sample_en), .in(in), .out(out_lpf));
+    hpf hpf(.clk(clk), .rst(rst), .sample_en(sample_en), .in(in), .out(out_hpf));
 
-    HPF_BPF hpf_bpf(.clk(clk), .rst(rst), .sample_en(sample_en), .in(in), .out(out_hpf_bpf));
-    LPF_BPF lpf_bpf(.clk(clk), .rst(rst), .sample_en(sample_en), .in(out_hpf_bpf), .out(out_lpf_bpf));
+    hpf_bpf hpf_bpf(.clk(clk), .rst(rst), .sample_en(sample_en), .in(in), .out(out_hpf_bpf));
+    lpf_bpf lpf_bpf(.clk(clk), .rst(rst), .sample_en(sample_en), .in(out_hpf_bpf), .out(out_lpf_bpf));
 
     eq_amp_top lpf_amp(.in_ADC(in_adc_lpf_amp), .in_filter(out_lpf), .out_adder(out_lpf_amp));
     eq_amp_top hpf_amp(.in_ADC(in_adc_hpf_amp), .in_filter(out_hpf), .out_adder(out_hpf_amp));

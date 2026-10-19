@@ -7,6 +7,15 @@ import textwrap
 import os
 import shutil
 
+# Resolve project paths independently of the terminal's current directory.
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+# Project layout: Code/models/eq/<filter> and Code/rtl/eq, Code/sim/tb.
+CODE_DIR = BASE_DIR.parents[2]  # Code/models/eq/<filter> -> Code
+RTL_DIR = CODE_DIR / 'rtl' / 'eq'
+TB_DIR = CODE_DIR / 'sim' / 'tb'
+os.chdir(BASE_DIR)
 
 #Sampling Freq
 Fs = 44100
@@ -20,15 +29,15 @@ Numberofsamples = Fs
 fstep = Fs/Numberofsamples
 freqvector = np.linspace(0, (Numberofsamples-1)*fstep , Numberofsamples)
 
-#Compiling Verilog File
-subprocess.run(
-    ['iverilog', '-o', 'hpf', 'hpf.v'], check = True
-)
-
-subprocess.run(
-    ['iverilog', '-o', 'lpf', 'lpf.v'], check = True
-)
-
+# Compile the RTL module together with its matching testbench.
+subprocess.run([
+    'iverilog', '-o', str(BASE_DIR / 'hpf'), '-s', 'tb_hpf_bpf',
+    str(RTL_DIR / 'hpf_bpf.v'), str(TB_DIR / 'tb_hpf_bpf.v')
+], check=True, cwd=BASE_DIR)
+subprocess.run([
+    'iverilog', '-o', str(BASE_DIR / 'lpf'), '-s', 'tb_lpf_bpf',
+    str(RTL_DIR / 'lpf_bpf.v'), str(TB_DIR / 'tb_lpf_bpf.v')
+], check=True, cwd=BASE_DIR)
 
 def pipeline_bpf(signal):
 

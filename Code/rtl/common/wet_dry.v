@@ -1,3 +1,5 @@
+//Date - 19 - 10 - 26
+
 module wet_dry (
     input [3:0]in_adc,
     input signed [23:0]in_dry,
