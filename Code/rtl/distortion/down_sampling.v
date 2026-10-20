@@ -54,7 +54,7 @@ module down_sampling (
                     if(~switch)
                         begin  
                         
-                        if(counter == down_sample_factor)
+                        if(counter >= down_sample_factor)
                             begin
                                 counter <= 6'b0;
                                 out <= in;
