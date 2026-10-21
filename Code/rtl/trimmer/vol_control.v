@@ -8,21 +8,22 @@ module vol_control (
     reg signed [17:0]gain;
 
     parameter  vol_0 =  4'b0000;
-    parameter db_neg60 = 4'b0001;
-    parameter db_neg56 = 4'b0010;
-    parameter db_neg52 = 4'b0011;
-    parameter db_neg48 = 4'b0100;
-    parameter db_neg44 = 4'b0101;
-    parameter db_neg40 = 4'b0110;
-    parameter db_neg36 = 4'b0111;
-    parameter db_neg32 = 4'b1000;
-    parameter db_neg28 = 4'b1001;
-    parameter db_neg24 = 4'b1010;
-    parameter db_neg20 = 4'b1011;
-    parameter db_neg16 = 4'b1100;
-    parameter db_neg12  = 4'b1101;
-    parameter db_neg8  = 4'b1110;
-    parameter db_neg4  = 4'b1111;
+    //parameter db_neg60 = 4'b0001;
+    localparam db_neg56 = 4'b0001;
+    localparam db_neg52 = 4'b0010;
+    localparam db_neg48 = 4'b0011;
+    localparam db_neg44 = 4'b0100;
+    localparam db_neg40 = 4'b0101;
+    localparam db_neg36 = 4'b0110;
+    localparam db_neg32 = 4'b0111;
+    localparam db_neg28 = 4'b1000;
+    localparam db_neg24 = 4'b1001;
+    localparam db_neg20 = 4'b1010;
+    localparam db_neg16 = 4'b1011;
+    localparam db_neg12 = 4'b1100;
+    localparam db_neg8  = 4'b1101;
+    localparam db_neg4  = 4'b1110;
+    localparam db_0     = 4'b1111;
 
 
 
@@ -30,7 +31,7 @@ module vol_control (
         case (control)
 
             vol_0    :  gain  = 18'h00000;
-            db_neg60 :  gain  = 18'h00083; 
+            //db_neg60 :  gain  = 18'h00083; 
             db_neg56 :  gain  = 18'h000D0;
             db_neg52 :  gain  = 18'h00149;
             db_neg48 :  gain  = 18'h0020A;
@@ -45,6 +46,7 @@ module vol_control (
             db_neg12 :  gain  = 18'h080DC;
             db_neg8  :  gain  = 18'h0CBE5;
             db_neg4  :  gain  = 18'h1430D;
+            db_0     :  gain  = 18'h1FFFF;
 
             default: gain = 18'h1FFFF;
         endcase

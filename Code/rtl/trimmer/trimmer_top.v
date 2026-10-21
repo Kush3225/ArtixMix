@@ -1,5 +1,5 @@
 //Date - 20-08-2026
-//Making it a Trimmer -> -4 db to -60 db
+//Making it a Trimmer -> 0 db to -56 db
 
 module trimmer_top (
     input [11:0]in_adc_trimmer,
