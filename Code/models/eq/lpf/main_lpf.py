@@ -1,5 +1,5 @@
-import lpf
-import testlpf
+from . import lpf
+from . import testlpf
 import numpy as np
 import matplotlib.pyplot as plt
 import subprocess

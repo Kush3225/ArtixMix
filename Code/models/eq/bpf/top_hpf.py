@@ -1,5 +1,5 @@
-import hpf
-import testhpf
+from . import hpf
+from . import testhpf
 import subprocess
 
 #Sampling Freq

@@ -1,5 +1,5 @@
-import top_lpf
-import top_hpf
+from . import top_lpf
+from . import top_hpf
 import numpy as np
 import matplotlib.pyplot as plt
 import subprocess
