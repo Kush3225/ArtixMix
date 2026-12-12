@@ -31,7 +31,7 @@ module eq_of (
         end
     end
 
-    assign out_eq = out_lpf_delayed + out_bpf + out_hpf_delayed;
+    assign out_eq = out_lpf_delayed - out_bpf + out_hpf_delayed;
     
 endmodule
 
