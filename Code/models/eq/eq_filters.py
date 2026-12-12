@@ -67,7 +67,7 @@ ax[0, 1].semilogx(freqvector[1: int(Fs/2)], impulse_response_lpf["expected_outpu
 ax[0, 2].semilogx(freqvector[1: int(Fs/2)], impulse_response_lpf["verilog_outputf"][1:int(Fs/2)]); ax[0, 2].set_title("Verilog Frequency Response")
 ax[0, 3].semilogx(freqvector[1: int(Fs/2)], impulse_response_lpf["errorf"][1:int(Fs/2)]); ax[0, 3].set_title("Error in Frequency Response")
 
-ax[1, 0].semilogx(freqvector[1: int(Fs/2)], impulse_response_bpf["inputf"][1:int(Fs/2)]); ax[1, 0].set_title("Input Frequnecies")
+ax[1, 0].semilogx(freqvector[1: int(Fs/2)], impulse_fft[1:int(Fs/2)]); ax[1, 0].set_title("Input Frequnecies")
 ax[1, 1].semilogx(freqvector[1: int(Fs/2)], impulse_response_bpf["expected_outputf"][1:int(Fs/2)]); ax[1, 1].set_title("Expected Frequency Response")
 ax[1, 2].semilogx(freqvector[1: int(Fs/2)], impulse_response_bpf["verilog_outputf"][1:int(Fs/2)]); ax[1, 2].set_title("Verilog Frequency Response")
 ax[1, 3].semilogx(freqvector[1: int(Fs/2)], impulse_response_bpf["errorf"][1:int(Fs/2)]); ax[1, 3].set_title("Error in Frequency Response")
@@ -107,3 +107,7 @@ os.remove('expected_output_lpf.txt')
 os.remove('expected_output_hpf.txt')
 os.remove('expected_output_lpf_bpf.txt')
 os.remove('expected_output_hpf_bpf.txt')
+
+shutil.rmtree(BASE_DIR / 'lpf'/ '__pycache__')
+shutil.rmtree(BASE_DIR / 'bpf'/ '__pycache__')
+shutil.rmtree(BASE_DIR / 'hpf'/ '__pycache__')
