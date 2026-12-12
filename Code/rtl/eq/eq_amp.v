@@ -1,5 +1,5 @@
 module eq_amp (
-    input  signed [23:0]in, //input from EQ Card after filtering
+    input  signed [23:0]in, //input from EQ after filtering
     input [3:0]control, //input from ADC_reducer
     output signed [23:0]out
 );
