@@ -1,5 +1,5 @@
-from . import lpf
-from . import testlpf
+import lpf
+import testlpf
 import numpy as np
 import matplotlib.pyplot as plt
 import subprocess
@@ -36,13 +36,13 @@ def pipeline_lpf(signal):
 
     #Running The Verilog file (lpf)
     subprocess.run(
-        ['vvp', 'lpf'], check = True
+        ['vvp', 'lpf_sim'], check = True
     )
 
 
-    inputdata = testlpf.generate_array('input.txt') #Input to Verilog File
-    expected_output = testlpf.generate_array('expected_output.txt') #Output from Python Filter
-    verilog_output = testlpf.generate_array('output.txt') #Output from Verilog File
+    inputdata = testlpf.generate_array('input_lpf.txt') #Input to Verilog File
+    expected_output = testlpf.generate_array('expected_output_lpf.txt') #Output from Python Filter
+    verilog_output = testlpf.generate_array('output_lpf.txt') #Output from Verilog File
     time_domain_error = expected_output - verilog_output
 
     inputf = testlpf.fft(inputdata) #FFT of Input Signal
@@ -78,7 +78,7 @@ def run():
 
     # Compile the RTL module together with its matching testbench.
     subprocess.run([
-        'iverilog', '-o', str(BASE_DIR / 'lpf'), '-s', 'tb_lpf',
+        'iverilog', '-o', str(BASE_DIR / 'lpf_sim'), '-s', 'tb_lpf',
         str(RTL_DIR / 'lpf.v'), str(TB_DIR / 'tb_lpf.v')
     ], check=True, cwd=BASE_DIR)
 
@@ -116,10 +116,10 @@ def run():
     fig.suptitle("DSP Biquad Low Pass Filter — Complete Analysis", fontsize=14)
     plt.show() 
 
-    os.remove('lpf')
-    os.remove('input.txt')
-    os.remove('expected_output.txt')
-    os.remove('output.txt')
+    os.remove('lpf_sim')
+    os.remove('input_lpf.txt')
+    os.remove('expected_output_lpf.txt')
+    os.remove('output_lpf.txt')
     shutil.rmtree('__pycache__')
 
 

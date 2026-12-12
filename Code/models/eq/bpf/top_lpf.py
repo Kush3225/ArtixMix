@@ -1,5 +1,5 @@
-from . import lpf
-from . import testlpf
+import lpf
+import testlpf
 import subprocess
 
 #Sampling Freq
@@ -12,13 +12,13 @@ def pipeline_lpf(signal):
 
     #Running The Verilog file (lpf)
     subprocess.run(
-        ['vvp', 'lpf'], check = True
+        ['vvp', 'lpf_bpf_sim'], check = True
     )
 
 
-    inputdata = testlpf.generate_array('input_lpf.txt') #Input to Verilog File
-    expected_output = testlpf.generate_array('expected_output_lpf.txt') #Output from Python Filter
-    verilog_output = testlpf.generate_array('output_lpf.txt') #Output from Verilog File
+    inputdata = testlpf.generate_array('input_lpf_bpf.txt') #Input to Verilog File
+    expected_output = testlpf.generate_array('expected_output_lpf_bpf.txt') #Output from Python Filter
+    verilog_output = testlpf.generate_array('output_lpf_bpf.txt') #Output from Verilog File
     time_domain_error = expected_output - verilog_output
 
     inputf = testlpf.fft(inputdata) #FFT of Input Signal

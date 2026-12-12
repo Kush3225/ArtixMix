@@ -1,5 +1,5 @@
-from . import hpf
-from . import testhpf
+import hpf
+import testhpf
 import subprocess
 
 #Sampling Freq
@@ -12,13 +12,13 @@ def pipeline_hpf(signal):
 
     #Running The Verilog file (hpf)
     subprocess.run(
-        ['vvp', 'hpf'], check = True
+        ['vvp', 'hpf_bpf_sim'], check = True
     )
 
 
-    inputdata = testhpf.generate_array('input_hpf.txt') #Input to Verilog File
-    expected_output = testhpf.generate_array('expected_output_hpf.txt') #Output from Python Filter
-    verilog_output = testhpf.generate_array('output_hpf.txt') #Output from Verilog File
+    inputdata = testhpf.generate_array('input_hpf_bpf.txt') #Input to Verilog File
+    expected_output = testhpf.generate_array('expected_output_hpf_bpf.txt') #Output from Python Filter
+    verilog_output = testhpf.generate_array('output_hpf_bpf.txt') #Output from Verilog File
     time_domain_error = expected_output - verilog_output
 
     inputf = testhpf.fft(inputdata) #FFT of Input Signal

@@ -70,8 +70,8 @@ def main(Fs, noisysig):
 
     
 
-    write_q1_23_file('input_hpf.txt', noisysig)
-    write_q1_23_file('expected_output_hpf.txt', cleansigbin)
+    write_q1_23_file('input_hpf_bpf.txt', noisysig)
+    write_q1_23_file('expected_output_hpf_bpf.txt', cleansigbin)
 
     return cleansigbin, cleansigreal
 

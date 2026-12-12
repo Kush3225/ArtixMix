@@ -18,7 +18,7 @@ CODE_DIR = BASE_DIR.parents[1]  # Code/models/eq/<filter> -> Code
 RTL_DIR = CODE_DIR / 'rtl' / 'eq'
 TB_DIR = CODE_DIR / 'sim' / 'tb'
 
-
+os.chdir(BASE_DIR)
 
 #Sampling Freq
 Fs = 44100
@@ -32,19 +32,19 @@ fstep = Fs/Numberofsamples
 freqvector = np.linspace(0, (Numberofsamples-1)*fstep , Numberofsamples)
 
 subprocess.run([
-    'iverilog', '-o', str(BASE_DIR / 'lpf'), '-s', 'tb_lpf',
+    'iverilog', '-o', str(BASE_DIR / 'lpf_sim'), '-s', 'tb_lpf',
     str(RTL_DIR / 'lpf.v'), str(TB_DIR / 'tb_lpf.v')
 ], check=True, cwd=BASE_DIR)
 subprocess.run([
-    'iverilog', '-o', str(BASE_DIR / 'hpf'), '-s', 'tb_hpf_bpf',
+    'iverilog', '-o', str(BASE_DIR / 'hpf_bpf_sim'), '-s', 'tb_hpf_bpf',
     str(RTL_DIR / 'hpf_bpf.v'), str(TB_DIR / 'tb_hpf_bpf.v')
 ], check=True, cwd=BASE_DIR)
 subprocess.run([
-    'iverilog', '-o', str(BASE_DIR / 'lpf'), '-s', 'tb_lpf_bpf',
+    'iverilog', '-o', str(BASE_DIR / 'lpf_bpf_sim'), '-s', 'tb_lpf_bpf',
     str(RTL_DIR / 'lpf_bpf.v'), str(TB_DIR / 'tb_lpf_bpf.v')
 ], check=True, cwd=BASE_DIR)
 subprocess.run([
-    'iverilog', '-o', str(BASE_DIR / 'hpf'), '-s', 'tb_hpf',
+    'iverilog', '-o', str(BASE_DIR / 'hpf_sim'), '-s', 'tb_hpf',
     str(RTL_DIR / 'hpf.v'), str(TB_DIR / 'tb_hpf.v')
 ], check=True, cwd=BASE_DIR)
 
@@ -56,8 +56,8 @@ impulse_response_bpf = main_bpf.pipeline_bpf(unit_impulse)
 impulse_response_hpf = main_hpf.pipline_hpf(unit_impulse)
 
 impulse_fft = np.abs(np.fft.fft(unit_impulse))
-eq_out_python = impulse_response_lpf["expected_outputf"] + impulse_response_bpf["expected_outputf"] + impulse_response_hpf["expected_outputf"]
-eq_out_verilog = impulse_response_lpf["verilog_outputf"] + impulse_response_bpf["verilog_outputf"] + impulse_response_hpf["verilog_outputf"]
+eq_out_python = impulse_response_lpf["expected_outputf"] - impulse_response_bpf["expected_outputf"] + impulse_response_hpf["expected_outputf"]
+eq_out_verilog = impulse_response_lpf["verilog_outputf"] - impulse_response_bpf["verilog_outputf"] + impulse_response_hpf["verilog_outputf"]
 error = eq_out_python - eq_out_verilog
 
 fig, ax = plt.subplots(4, 4, figsize=(20, 12), layout="constrained")
@@ -77,13 +77,27 @@ ax[2, 1].semilogx(freqvector[1: int(Fs/2)], impulse_response_hpf["expected_outpu
 ax[2, 2].semilogx(freqvector[1: int(Fs/2)], impulse_response_hpf["verilog_outputf"][1:int(Fs/2)]); ax[2, 2].set_title("Verilog Frequency Response")
 ax[2, 3].semilogx(freqvector[1: int(Fs/2)], impulse_response_hpf["errorf"][1:int(Fs/2)]); ax[2, 3].set_title("Error in Frequency Response")
 
-ax[3, 0].semilogx(freqvector[1: int(Fs/2)], impulse_fft["inputf"][1:int(Fs/2)]); ax[3, 0].set_title("Input Frequnecies")
-ax[3, 1].semilogx(freqvector[1: int(Fs/2)], eq_out_python["expected_outputf"][1:int(Fs/2)]); ax[3, 1].set_title("Expected Frequency Response")
-ax[3, 2].semilogx(freqvector[1: int(Fs/2)], eq_out_verilog["verilog_outputf"][1:int(Fs/2)]); ax[3, 2].set_title("Verilog Frequency Response")
-ax[3, 3].semilogx(freqvector[1: int(Fs/2)], error["errorf"][1:int(Fs/2)]); ax[3, 3].set_title("Error in Frequency Response")
+ax[3, 0].semilogx(freqvector[1: int(Fs/2)], impulse_fft[1:int(Fs/2)]); ax[3, 0].set_title("Input Frequnecies")
+ax[3, 1].semilogx(freqvector[1: int(Fs/2)], eq_out_python[1:int(Fs/2)]); ax[3, 1].set_title("Expected Frequency Response")
+ax[3, 2].semilogx(freqvector[1: int(Fs/2)], eq_out_verilog[1:int(Fs/2)]); ax[3, 2].set_title("Verilog Frequency Response")
+ax[3, 3].semilogx(freqvector[1: int(Fs/2)], error[1:int(Fs/2)]); ax[3, 3].set_title("Error in Frequency Response")
 
 for a in ax.flat:
     a.set_title(textwrap.fill(a.get_title(), width=28), fontsize=9)
 
-fig.suptitle("DSP Biquad Low Pass Filter — Complete Analysis", fontsize=14)
+fig.suptitle("DSP Equalizer — Complete Analysis", fontsize=14)
 plt.show() 
+
+os.remove('lpf_sim')
+os.remove('hpf_bpf_sim')
+os.remove('lpf_bpf_sim')
+os.remove('hpf_sim')
+os.remove('input.txt')
+os.remove('output.txt')
+os.remove('output_lpf.txt')
+os.remove('output_hpf.txt')
+os.remove('input_hpf.txt')
+os.remove('input_lpf.txt')
+os.remove('expected_output.txt')
+os.remove('expected_output_lpf.txt')
+os.remove('expected_output_hpf.txt')

@@ -1,5 +1,5 @@
-from . import hpf
-from . import testhpf
+import hpf
+import testhpf
 import numpy as np
 import matplotlib.pyplot as plt
 import subprocess
@@ -37,13 +37,13 @@ def pipline_hpf(signal):
 
     #Running The Verilog file (hpf)
     subprocess.run(
-        ['vvp', 'hpf'], check = True
+        ['vvp', 'hpf_sim'], check = True
     )
 
 
-    inputdata = testhpf.generate_array('input.txt') #Input to Verilog File
-    expected_output = testhpf.generate_array('expected_output.txt') #Output from Python Filter
-    verilog_output = testhpf.generate_array('output.txt') #Output from Verilog File
+    inputdata = testhpf.generate_array('input_hpf.txt') #Input to Verilog File
+    expected_output = testhpf.generate_array('expected_output_hpf.txt') #Output from Python Filter
+    verilog_output = testhpf.generate_array('output_hpf.txt') #Output from Verilog File
     time_domain_error = expected_output - verilog_output
 
     inputf = testhpf.fft(inputdata) #FFT of Input Signal
@@ -76,7 +76,7 @@ def run():
     os.chdir(BASE_DIR)
 
     subprocess.run([
-        'iverilog', '-o', str(BASE_DIR / 'hpf'), '-s', 'tb_hpf',
+        'iverilog', '-o', str(BASE_DIR / 'hpf_sim'), '-s', 'tb_hpf',
         str(RTL_DIR / 'hpf.v'), str(TB_DIR / 'tb_hpf.v')
     ], check=True, cwd=BASE_DIR)
 
@@ -112,10 +112,10 @@ def run():
     fig.suptitle("DSP Biquad High Pass Filter — Complete Analysis", fontsize=14)
     plt.show() 
 
-    os.remove('hpf')
-    os.remove('input.txt')
-    os.remove('expected_output.txt')
-    os.remove('output.txt')
+    os.remove('hpf_sim')
+    os.remove('input_hpf.txt')
+    os.remove('expected_output_hpf.txt')
+    os.remove('output_hpf.txt')
     shutil.rmtree('__pycache__')
 
 

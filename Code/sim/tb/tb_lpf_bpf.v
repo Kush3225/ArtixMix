@@ -29,8 +29,8 @@ module tb_lpf_bpf;
         sample_en = 0;
         in  = 0;
 
-        infile  = $fopen("input_lpf.txt", "r");
-        outfile = $fopen("output_lpf.txt", "w");
+        infile  = $fopen("input_lpf_bpf.txt", "r");
+        outfile = $fopen("output_lpf_bpf.txt", "w");
 
         if (infile == 0) begin
             $display("ERROR: Could not open input.txt");

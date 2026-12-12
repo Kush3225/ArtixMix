@@ -1,5 +1,5 @@
-from . import top_lpf
-from . import top_hpf
+import top_lpf
+import top_hpf
 import numpy as np
 import matplotlib.pyplot as plt
 import subprocess
@@ -46,11 +46,11 @@ def run():
 
     # Compile the RTL module together with its matching testbench.
     subprocess.run([
-        'iverilog', '-o', str(BASE_DIR / 'hpf'), '-s', 'tb_hpf_bpf',
+        'iverilog', '-o', str(BASE_DIR / 'hpf_bpf_sim'), '-s', 'tb_hpf_bpf',
         str(RTL_DIR / 'hpf_bpf.v'), str(TB_DIR / 'tb_hpf_bpf.v')
     ], check=True, cwd=BASE_DIR)
     subprocess.run([
-        'iverilog', '-o', str(BASE_DIR / 'lpf'), '-s', 'tb_lpf_bpf',
+        'iverilog', '-o', str(BASE_DIR / 'lpf_bpf_sim'), '-s', 'tb_lpf_bpf',
         str(RTL_DIR / 'lpf_bpf.v'), str(TB_DIR / 'tb_lpf_bpf.v')
     ], check=True, cwd=BASE_DIR)
 
@@ -90,14 +90,14 @@ def run():
     fig.suptitle("DSP Biquad Band Pass Filter — Complete Analysis", fontsize=14)
     plt.show() 
 
-    os.remove('hpf')
-    os.remove('input_hpf.txt')
-    os.remove('expected_output_hpf.txt')
-    os.remove('output_hpf.txt')
-    os.remove('lpf')
-    os.remove('input_lpf.txt')
-    os.remove('expected_output_lpf.txt')
-    os.remove('output_lpf.txt')
+    os.remove('hpf_bpf_sim')
+    os.remove('input_hpf_bpf.txt')
+    os.remove('expected_output_hpf_bpf.txt')
+    os.remove('output_hpf_bpf.txt')
+    os.remove('lpf_bpf_sim')
+    os.remove('input_lpf_bpf.txt')
+    os.remove('expected_output_lpf_bpf.txt')
+    os.remove('output_lpf_bpf.txt')
     shutil.rmtree('__pycache__')
 
 
