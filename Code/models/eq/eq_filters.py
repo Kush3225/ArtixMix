@@ -7,23 +7,17 @@ import textwrap
 import os
 import shutil
 from pathlib import Path
-import sys
-'''from lpf import main_lpf
-from lpf import testlpf
-from lpf import lpf
+
+from lpf import main_lpf
 from bpf import main_bpf
-from hpf import main_hpf'''
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parent / "lpf"))
-
-import main_lpf
+from hpf import main_hpf
 
 BASE_DIR = Path(__file__).resolve().parent
 # Project layout: Code/models/eq/<filter> and Code/rtl/eq, Code/sim/tb.
-CODE_DIR = BASE_DIR.parents[2]  # Code/models/eq/<filter> -> Code
+CODE_DIR = BASE_DIR.parents[1]  # Code/models/eq/<filter> -> Code
 RTL_DIR = CODE_DIR / 'rtl' / 'eq'
 TB_DIR = CODE_DIR / 'sim' / 'tb'
+
 
 
 #Sampling Freq
