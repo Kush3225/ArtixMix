@@ -1,3 +1,5 @@
+//Date - 15 - 12 - 26
+
 module uart_rx (
     input clk,
     input rst,

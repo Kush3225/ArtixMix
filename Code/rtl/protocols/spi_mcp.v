@@ -1,3 +1,5 @@
+//Date - 16 - 12 - 26
+
 module spi_mcp (
     input clk,
     input rst,
