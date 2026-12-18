@@ -7,10 +7,10 @@ import textwrap
 import os
 import shutil
 from pathlib import Path
-
-from lpf import main_lpf
-from bpf import main_bpf
-from hpf import main_hpf
+import common
+import main_lpf
+import main_bpf
+import main_hpf
 
 BASE_DIR = Path(__file__).resolve().parent
 # Project layout: Code/models/eq/<filter> and Code/rtl/eq, Code/sim/tb.
@@ -47,17 +47,73 @@ subprocess.run([
     'iverilog', '-o', str(BASE_DIR / 'hpf_sim'), '-s', 'tb_hpf',
     str(RTL_DIR / 'hpf.v'), str(TB_DIR / 'tb_hpf.v')
 ], check=True, cwd=BASE_DIR)
+subprocess.run([
+    'iverilog', '-o', str(BASE_DIR / 'eq_sim'),
+    str(RTL_DIR / 'eq_only_filters.v'), str(TB_DIR / 'tb_eq_only_filters.v'), 
+    str(RTL_DIR / 'lpf.v'), str(RTL_DIR / 'hpf.v'), str(RTL_DIR / 'lpf_bpf.v'), 
+    str(RTL_DIR / 'hpf_bpf.v'), str(RTL_DIR / 'bpf.v') 
+], check=True, cwd=BASE_DIR)
+
+
+def pipeline_eq(signal):
+
+    #Output Signals, using binary coefficients and real coefficients
+    
+    output_sig_lpf = main_lpf.pipeline_lpf(signal)
+    output_sig_bpf = main_bpf.pipeline_bpf(signal)
+    output_sig_hpf = main_hpf.pipeline_hpf(signal)
+
+    #Running The Verilog file (EQ)
+    subprocess.run(
+        ['vvp', 'eq_sim'], check = True
+    )
+
+    expected_output = output_sig_lpf["expected_output"] + output_sig_bpf["expected_output"] + output_sig_hpf["expected_output"]   
+    verilog_output = common.generate_array('output_eq.txt')
+    time_domain_error = expected_output - verilog_output
+
+    inputf = common.fft(signal)
+    expected_outputf = common.fft(expected_output)
+    verilog_outputf = common.fft(verilog_output)
+    errorf = expected_outputf - verilog_outputf
+
+
+    processed_signal = {
+        "inputlpf" : inputf,
+        "expected_output_lpf" : output_sig_lpf["expected_output"],
+        "verilog_output_lpf" : output_sig_lpf["verilog_output"],
+        "error_lpf" : output_sig_lpf["expected_output"] - output_sig_lpf["expected_output"],
+
+        "inputhpf" : inputf,
+        "expected_output_hpf" : output_sig_hpf["expected_output"],
+        "verilog_output_hpf" : output_sig_hpf["verilog_output"],
+        "error_hpf" : output_sig_hpf["expected_output"] - output_sig_hpf["expected_output"],
+
+        "inputbpf" : inputf,
+        "expected_output_bpf" : output_sig_bpf["expected_output"],
+        "verilog_output_bpf" : output_sig_bpf["verilog_output"],
+        "error_bpf" : output_sig_bpf["expected_output"] - output_sig_bpf["expected_output"],
+
+        "inputf" : inputf,
+        "expected_outputf" : expected_outputf,
+        "verilog_outputf" : verilog_outputf,
+        "errorf" : errorf
+    }
+
+    return processed_signal
+
 
 unit_impulse = np.zeros(len(timevector))
 unit_impulse[0] = 0.99
 
 impulse_response_lpf = main_lpf.pipeline_lpf(unit_impulse)
 impulse_response_bpf = main_bpf.pipeline_bpf(unit_impulse)
-impulse_response_hpf = main_hpf.pipline_hpf(unit_impulse)
+impulse_response_hpf = main_hpf.pipeline_hpf(unit_impulse)
+impulse_response_eq  = pipeline_eq(unit_impulse)
 
 impulse_fft = np.abs(np.fft.fft(unit_impulse))
-eq_out_python = impulse_response_lpf["expected_outputf"] - impulse_response_bpf["expected_outputf"] + impulse_response_hpf["expected_outputf"]
-eq_out_verilog = impulse_response_lpf["verilog_outputf"] - impulse_response_bpf["verilog_outputf"] + impulse_response_hpf["verilog_outputf"]
+eq_out_python = impulse_response_eq["expected_outputf"]
+eq_out_verilog = impulse_response_eq["verilog_outputf"]
 error = eq_out_python - eq_out_verilog
 
 fig, ax = plt.subplots(4, 4, figsize=(20, 12), layout="constrained")
@@ -82,6 +138,7 @@ ax[3, 1].semilogx(freqvector[1: int(Fs/2)], eq_out_python[1:int(Fs/2)]); ax[3, 1
 ax[3, 2].semilogx(freqvector[1: int(Fs/2)], eq_out_verilog[1:int(Fs/2)]); ax[3, 2].set_title("Verilog Frequency Response")
 ax[3, 3].semilogx(freqvector[1: int(Fs/2)], error[1:int(Fs/2)]); ax[3, 3].set_title("Error in Frequency Response")
 
+
 for a in ax.flat:
     a.set_title(textwrap.fill(a.get_title(), width=28), fontsize=9)
 
@@ -92,6 +149,7 @@ os.remove('lpf_sim')
 os.remove('hpf_sim')
 os.remove('lpf_bpf_sim')
 os.remove('hpf_bpf_sim')
+os.remove('eq_sim')
 
 os.remove('input_lpf.txt')
 os.remove('input_hpf.txt')
@@ -102,12 +160,11 @@ os.remove('output_lpf.txt')
 os.remove('output_hpf.txt')
 os.remove('output_lpf_bpf.txt')
 os.remove('output_hpf_bpf.txt')
+os.remove('output_eq.txt')
 
 os.remove('expected_output_lpf.txt')
 os.remove('expected_output_hpf.txt')
 os.remove('expected_output_lpf_bpf.txt')
 os.remove('expected_output_hpf_bpf.txt')
 
-shutil.rmtree(BASE_DIR / 'lpf'/ '__pycache__')
-shutil.rmtree(BASE_DIR / 'bpf'/ '__pycache__')
-shutil.rmtree(BASE_DIR / 'hpf'/ '__pycache__')
+shutil.rmtree('__pycache__')

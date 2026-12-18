@@ -1,5 +1,4 @@
-from . import lpf
-from . import testlpf
+import common
 import numpy as np
 import matplotlib.pyplot as plt
 import subprocess
@@ -12,7 +11,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 # Project layout: Code/models/eq/<filter> and Code/rtl/eq, Code/sim/tb.
-CODE_DIR = BASE_DIR.parents[2]  # Code/models/eq/<filter> -> Code
+CODE_DIR = BASE_DIR.parents[1]  # Code/models/eq/<filter> -> Code
 RTL_DIR = CODE_DIR / 'rtl' / 'eq'
 TB_DIR = CODE_DIR / 'sim' / 'tb'
 
@@ -30,8 +29,23 @@ freqvector = np.linspace(0, (Numberofsamples-1)*fstep , Numberofsamples)
 
 
 def pipeline_lpf(signal):
+
+    FRAC_BITS = 16           #Q2.16
+    scale = 2.0 ** FRAC_BITS
+
+    #Fixed Point arthmetic
+    bbin = np.array([common.to_signed(0x00014), common.to_signed(0x00028), common.to_signed(0x00014)]) / scale
+    abin = np.array([common.to_signed(0x20CE5), common.to_signed(0x0F36C)]) / scale   
+    
+    #Real i.e. Theoretical Values of filter coefficients
+    breal = np.array([0.000309354, 0.000618708, 0.000309354])
+    areal = np.array([-1.9496374, 0.9508749])
+
+    #File Names
+    input_file_name = 'input_lpf.txt'
+    expected_output_file_name = 'expected_output_lpf.txt'
     #Output Signals, using binary coefficients and real coefficients
-    cleansigbin, cleansigreal = lpf.main(Fs, signal)
+    cleansigbin, cleansigreal = common.main(signal, bbin, abin, breal, areal, input_file_name, expected_output_file_name)
     error_before_write = cleansigreal - cleansigbin
 
     #Running The Verilog file (lpf)
@@ -40,14 +54,14 @@ def pipeline_lpf(signal):
     )
 
 
-    inputdata = testlpf.generate_array('input_lpf.txt') #Input to Verilog File
-    expected_output = testlpf.generate_array('expected_output_lpf.txt') #Output from Python Filter
-    verilog_output = testlpf.generate_array('output_lpf.txt') #Output from Verilog File
+    inputdata = common.generate_array('input_lpf.txt') #Input to Verilog File
+    expected_output = common.generate_array('expected_output_lpf.txt') #Output from Python Filter
+    verilog_output = common.generate_array('output_lpf.txt') #Output from Verilog File
     time_domain_error = expected_output - verilog_output
 
-    inputf = testlpf.fft(inputdata) #FFT of Input Signal
-    expected_outputf = testlpf.fft(expected_output) #FFT of Python's Output
-    verilog_outputf = testlpf.fft(verilog_output) #FFT of Verilog's Output
+    inputf = common.fft(inputdata) #FFT of Input Signal
+    expected_outputf = common.fft(expected_output) #FFT of Python's Output
+    verilog_outputf = common.fft(verilog_output) #FFT of Verilog's Output
     errorf = expected_outputf - verilog_outputf
 
     processed_signal = {

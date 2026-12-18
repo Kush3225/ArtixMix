@@ -1,3 +1,6 @@
+#Date - 19 - 12 - 26
+#Cleaning up redundant code
+
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -10,11 +13,7 @@ def to_signed(val, bits=18):
     return val
 
 
-
-
-
 #Making the filter
-
 def biquad(x, b, a):
     """y[n] = b0 x[n] + b1 x[n-1] + b2 x[n-2] - a1 y[n-1] - a2 y[n-2]"""
     y = np.zeros_like(x, dtype=float)
@@ -25,8 +24,6 @@ def biquad(x, b, a):
         if n >= 2:
             y[n] += b[2] * x[n-2] - a[1] * y[n-2]
     return y
-
-
 
 #_________ Writing The outputs in binary in a file__________
 
@@ -43,36 +40,37 @@ def write_q1_23_file(filename, samples):
         for s in samples:
             f.write(decimal_to_q1_23(s) + '\n')
 
+def generate_array(filename):
 
-def main(Fs, noisysig):
+    with open(filename, 'r') as file:
+        output = [line.strip() for line in file]
 
-    
+    output = [
+        int(x, 2) - (1 << 24) if x[0] == '1' else int(x, 2)
+        for x in output
+    ]
 
-    #Filter Coefficients
+    output = np.array(output)/2**23
 
-    FRAC_BITS = 16           #Q2.16
-    scale = 2.0 ** FRAC_BITS
+    return output
 
-    #Fixed Point arthmetic
-    bbin = np.array([to_signed(0x0AAA9), to_signed(0x2AAAE), to_signed(0x0AAA9)]) / scale
-    abin = np.array([to_signed(0x2C7F8), to_signed(0x0729B)]) / scale   
 
-    #Real i.e. Theoretical Values of filter coefficients
-    breal = np.array([0.666638275, -1.33327655, 0.666638275])
-    areal = np.array([ -1.21887207, 0.44767761])
+def fft(signal):
+
+    signalf = np.abs(np.fft.fft(signal))
+
+    return signalf
+
+def main(noisysig, bbin, abin, breal, areal, input_file_name, exepected_output_file_name):
 
     cleansigbin = biquad(noisysig, bbin, abin)
     cleansigreal = biquad(noisysig, breal, areal)
 
     #Testing Max and Min Values 
-    print("Maximum and minimum input to HPF -> ", max(noisysig), min(noisysig))
-    print("Maximum and minimum output of HPF -> ", max(cleansigbin), min(cleansigbin))
+    print("Maximum and minimum input to Filter -> ", max(noisysig), min(noisysig))
+    print("Maximum and minimum output of Filter -> ", max(cleansigbin), min(cleansigbin))
 
-    
-
-    write_q1_23_file('input_hpf.txt', noisysig)
-    write_q1_23_file('expected_output_hpf.txt', cleansigbin)
+    write_q1_23_file(input_file_name, noisysig)
+    write_q1_23_file(exepected_output_file_name, cleansigbin)
 
     return cleansigbin, cleansigreal
-
-

@@ -1,5 +1,6 @@
-from . import top_lpf
-from . import top_hpf
+import common
+import top_lpf_bpf
+import top_hpf_bpf
 import numpy as np
 import matplotlib.pyplot as plt
 import subprocess
@@ -12,7 +13,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 # Project layout: Code/models/eq/<filter> and Code/rtl/eq, Code/sim/tb.
-CODE_DIR = BASE_DIR.parents[2]  # Code/models/eq/<filter> -> Code
+CODE_DIR = BASE_DIR.parents[1]  # Code/models/eq/<filter> -> Code
 RTL_DIR = CODE_DIR / 'rtl' / 'eq'
 TB_DIR = CODE_DIR / 'sim' / 'tb'
 
@@ -32,8 +33,8 @@ freqvector = np.linspace(0, (Numberofsamples-1)*fstep , Numberofsamples)
 
 def pipeline_bpf(signal):
 
-    hpf_output = top_hpf.pipeline_hpf(signal)
-    bpf_output = top_lpf.pipeline_lpf((hpf_output['verilog_output']))
+    hpf_output = top_hpf_bpf.pipeline_hpf_bpf(signal)
+    bpf_output = top_lpf_bpf.pipeline_lpf_bpf((hpf_output['verilog_output']))
 
     return bpf_output
 

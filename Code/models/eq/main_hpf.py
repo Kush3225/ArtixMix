@@ -1,5 +1,4 @@
-from . import hpf
-from . import testhpf
+import common
 import numpy as np
 import matplotlib.pyplot as plt
 import subprocess
@@ -12,7 +11,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 # Project layout: Code/models/eq/<filter> and Code/rtl/eq, Code/sim/tb.
-CODE_DIR = BASE_DIR.parents[2]  # Code/models/eq/<filter> -> Code
+CODE_DIR = BASE_DIR.parents[1]  # Code/models/eq/<filter> -> Code
 RTL_DIR = CODE_DIR / 'rtl' / 'eq'
 TB_DIR = CODE_DIR / 'sim' / 'tb'
 
@@ -30,9 +29,24 @@ fstep = Fs/Numberofsamples
 freqvector = np.linspace(0, (Numberofsamples-1)*fstep , Numberofsamples)
 
 
-def pipline_hpf(signal):
+def pipeline_hpf(signal):
+
+    FRAC_BITS = 16           #Q2.16
+    scale = 2.0 ** FRAC_BITS
+
+    #Fixed Point arthmetic
+    bbin = np.array([common.to_signed(0x0AAA9), common.to_signed(0x2AAAE), common.to_signed(0x0AAA9)]) / scale
+    abin = np.array([common.to_signed(0x2C7F8), common.to_signed(0x0729B)]) / scale   
+    
+    #Real i.e. Theoretical Values of filter coefficients
+    breal = np.array([0.666638275, -1.33327655, 0.666638275])
+    areal = np.array([ -1.21887207, 0.44767761])
+
+    #File Names
+    input_file_name = 'input_hpf.txt'
+    expected_output_file_name = 'expected_output_hpf.txt'
     #Output Signals, using binary coefficients and real coefficients
-    cleansigbin, cleansigreal = hpf.main(Fs, signal)
+    cleansigbin, cleansigreal = common.main(signal, bbin, abin, breal, areal, input_file_name, expected_output_file_name)
     error_before_write = cleansigreal - cleansigbin
 
     #Running The Verilog file (hpf)
@@ -41,14 +55,14 @@ def pipline_hpf(signal):
     )
 
 
-    inputdata = testhpf.generate_array('input_hpf.txt') #Input to Verilog File
-    expected_output = testhpf.generate_array('expected_output_hpf.txt') #Output from Python Filter
-    verilog_output = testhpf.generate_array('output_hpf.txt') #Output from Verilog File
+    inputdata = common.generate_array('input_hpf.txt') #Input to Verilog File
+    expected_output = common.generate_array('expected_output_hpf.txt') #Output from Python Filter
+    verilog_output = common.generate_array('output_hpf.txt') #Output from Verilog File
     time_domain_error = expected_output - verilog_output
 
-    inputf = testhpf.fft(inputdata) #FFT of Input Signal
-    expected_outputf = testhpf.fft(expected_output) #FFT of Python's Output
-    verilog_outputf = testhpf.fft(verilog_output) #FFT of Verilog's Output
+    inputf = common.fft(inputdata) #FFT of Input Signal
+    expected_outputf = common.fft(expected_output) #FFT of Python's Output
+    verilog_outputf = common.fft(verilog_output) #FFT of Verilog's Output
     errorf = expected_outputf - verilog_outputf
 
     processed_signal = {
@@ -84,8 +98,8 @@ def run():
     unit_impulse = np.zeros(len(timevector))
     unit_impulse[0] = 0.99
 
-    clean_noisy = pipline_hpf(noisysig)
-    impulse_response = pipline_hpf(unit_impulse)
+    clean_noisy = pipeline_hpf(noisysig)
+    impulse_response = pipeline_hpf(unit_impulse)
 
 
 
