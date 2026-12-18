@@ -1,9 +1,11 @@
-module vol_control (
-    input signed [23:0]in, //input from SD Card after widening
-    input [3:0]control, //input from ADC_reducer
-    output signed [23:0]out
-);
+//-6dB to +6dB gain
 
+module vol_control (
+    input signed [23:0]in_atten, //input from attenuator after widening
+    input [11:0]in_adc_vol_control, //input from ADC_reducer
+    output signed [23:0]out_vol
+);
+    wire [3:0]control = in_adc_vol_control[11:8];
     reg signed [41:0]temp;
     reg signed [17:0]gain;
 
@@ -47,11 +49,11 @@ module vol_control (
             default: gain = 18'h10000;
         endcase
 
-        temp = in * gain;
+        temp = in_atten * gain;
 
     end
 
-    assign out = temp[39:16];
+    assign out_vol = temp[39:16];
 
     
 endmodule
