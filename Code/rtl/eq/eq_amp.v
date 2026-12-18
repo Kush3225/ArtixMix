@@ -1,9 +1,10 @@
 module eq_amp (
-    input  signed [23:0]in, //input from EQ after filtering
-    input [3:0]control, //input from ADC_reducer
-    output signed [23:0]out
+    input  signed [23:0]in_filter, //input from EQ after filtering
+    input [11:0]in_adc_amp, //input from ADC_reducer
+    output signed [23:0]out_filter
 );
 
+    wire [3:0]control = in_adc_amp[11:8];
     reg signed [41:0]temp;
     reg signed [17:0]gain;
 
@@ -47,10 +48,10 @@ module eq_amp (
             default: gain = 18'h10000;
         endcase
 
-        temp = in * gain;
+        temp = in_filter * gain;
 
     end
 
-    assign out = temp[39:16];
+    assign out_filter = temp[39:16];
     
 endmodule
