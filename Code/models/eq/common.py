@@ -40,6 +40,19 @@ def write_q1_23_file(filename, samples):
         for s in samples:
             f.write(decimal_to_q1_23(s) + '\n')
 
+Q_FRAC_BITS_16 = 15
+Q_WORD_BITS_16 = 16
+
+def decimal_to_q1_15(x):
+    """Float -> 16-bit two's complement Q1.15 string."""
+    fixed = int(round(x * (1 << Q_FRAC_BITS_16)))
+    return format(fixed & ((1 << Q_WORD_BITS_16) - 1), f'0{Q_WORD_BITS_16}b')
+
+def write_q1_15_file(filename, samples):
+    with open(filename, 'w') as f:
+        for s in samples:
+            f.write(decimal_to_q1_15(s) + '\n')
+
 def generate_array(filename):
 
     with open(filename, 'r') as file:
