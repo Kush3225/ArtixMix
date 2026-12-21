@@ -6,6 +6,6 @@ module atten (
     output signed [23:0]out_atten // Output given to Vol_Control
 );
 
-    assign out_atten = {in_laptop, 8'b0} ;
+    assign out_atten = {in_laptop, 8'b0};
     
 endmodule

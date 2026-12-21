@@ -35,11 +35,11 @@ module tb_audio_chain;
     reg signed [11:0]in_adc_hpf_amp;
     
     wire signed [23:0]out;
-    wire signed [23:0]out_shifted = out ;
+    wire signed [23:0]out_shifted = out;
 
     integer infile;
     integer outfile;
-    reg [23:0] sample;
+    reg [15:0] sample;
 
     audio_chain uut(
         .clk(clk),
@@ -64,10 +64,10 @@ module tb_audio_chain;
             in_adc_vol_control <= 12'h8FF;
             in_adc_lpf_amp <= 12'h8FF;
             in_adc_bpf_amp <= 12'h8FF;
-            in_adc_hpf_amp <= 12'hFFF;
+            in_adc_hpf_amp <= 12'h8FF;
 
             infile = $fopen("C:/Users/KUSH/ArtixMix/Code/input_song.txt", "r");
-            outfile = $fopen("output_song.txt", "w");
+            outfile = $fopen("C:/Users/KUSH/ArtixMix/Code/output_song.txt", "w");
 
             if (infile == 0) begin
                 $display("ERROR: Could not open input.txt");
