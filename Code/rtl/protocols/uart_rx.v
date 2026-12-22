@@ -1,4 +1,5 @@
 //Date - 15 - 12 - 26
+//sender must leave at least one idle bit between bytes
 
 module uart_rx (
     input clk,
