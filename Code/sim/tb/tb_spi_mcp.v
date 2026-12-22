@@ -7,6 +7,7 @@ module tb_spi_mcp;
     wire out_config;
     wire [11:0] fifo_0, fifo_1, fifo_2, fifo_3, fifo_4, fifo_5, fifo_6, fifo_7;
     wire        flag_0, flag_1, flag_2, flag_3, flag_4, flag_5, flag_6, flag_7;
+    wire [7:0] flag;
 
     spi_mcp uut (
         .clk        (clk),
@@ -23,14 +24,15 @@ module tb_spi_mcp;
         .fifo_5     (fifo_5),
         .fifo_6     (fifo_6),
         .fifo_7     (fifo_7),
-        .flag_0     (flag_0),
+        /*.flag_0     (flag_0),
         .flag_1     (flag_1),
         .flag_2     (flag_2),
         .flag_3     (flag_3),
         .flag_4     (flag_4),
         .flag_5     (flag_5),
         .flag_6     (flag_6),
-        .flag_7     (flag_7)
+        .flag_7     (flag_7)*/
+        .flag       (flag)
     );
 
     always #5 clk = ~clk;
@@ -45,79 +47,12 @@ module tb_spi_mcp;
             #10 rst <= 1'b0;
             
             #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
-            #500 in <= 1'b1;
-            #500 in <= 1'b0;
 
-            #150000 $finish;
+            #150000 in <= 1'b0;
+
+            #300000 in <= 1'b1;
+
+            #450000 $finish;
 
         end
 
