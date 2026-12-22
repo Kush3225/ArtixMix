@@ -1,4 +1,5 @@
 //Date - 17 - 12 - 26
+//Date - 23 - 12 - 26 -> Now Latches input
 
 module i2s_pcm (
     input clk,  //16.9344 Mhz (384*fs)
@@ -67,7 +68,7 @@ module i2s_pcm (
             
             else if (bclk_fall)
                 begin
-                    out <= in[23 - read_pointer];
+                    out <= in_reg[23 - read_pointer];
                     if (read_pointer == no_of_bits - 1) read_pointer <= 5'b0;
                     else read_pointer <= read_pointer + 1;
                 end
@@ -75,12 +76,18 @@ module i2s_pcm (
         end
 
     //Sample_req
+    //in_reg
+    reg [23:0]in_reg;
     always @(posedge clk)
         
         begin
             sample_req <= 1'b0;
             if(rst) sample_req <= 1'b0;
-            else if(div_bclk == 4'b0 && div_lrclk == 5'b00 && bclk) sample_req <= 1'b1;
+            else if(div_bclk == 4'b0 && div_lrclk == 5'b00 && bclk) 
+                begin
+                    sample_req <= 1'b1;
+                    in_reg <= in;
+                end
         end
     
     
