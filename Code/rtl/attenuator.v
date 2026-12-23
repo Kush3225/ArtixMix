@@ -6,10 +6,10 @@ module atten (
     output signed [23:0]out_atten // Output given to Vol_Control
 );
 
-    //localparam signed [17:0]db_neg12 = 18'h37F6C;
-    //wire [41:0]temp = {in_laptop, 8'b0} * db_neg12;
-    //assign out_atten = temp[40:17];
+    localparam signed [17:0]db_neg12 = 18'h0809C;
+    wire signed[23:0]padded = {in_laptop, 8'b0};
+    wire signed[41:0]temp = padded * db_neg12;
+    assign out_atten = temp[40:17];
 
-    assign out_atten = {in_laptop, 8'b0};
     
 endmodule
