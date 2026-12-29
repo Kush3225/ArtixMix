@@ -5,11 +5,9 @@
 module spi_mcp (
     input clk,
     input rst,
-    output reg cs_bar //Chip select bar
-    output reg sclk, //SPI clock 2Mhz for VDD = 5V and 1Mhz for Vdd = 2.7V
-    output reg sclk, //SPI clock 2Mhz for VDD = 5V and 1Mhz for Vdd = 2.7V
     input in,  //from dout pin
     output reg [7:0]flag,
+    output reg out_config,  //to din pin for setting config
     output reg [11:0]fifo_0, //Input from Channel 0
     output reg [11:0]fifo_1, //Input from Channel 1
     output reg [11:0]fifo_2, //Input from Channel 2
@@ -18,6 +16,8 @@ module spi_mcp (
     output reg [11:0]fifo_5, //Input from Channel 5
     output reg [11:0]fifo_6, //Input from Channel 6
     output reg [11:0]fifo_7, //Input from Channel 7
+    output reg sclk, //SPI clock 2Mhz for VDD = 5V and 1Mhz for Vdd = 2.7V
+    output reg cs_bar //Chip select bar
 );
 
     //Handling Metastability
