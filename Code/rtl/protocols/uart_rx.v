@@ -6,7 +6,7 @@ module uart_rx (
     input rst,
     input in,
     output reg flag_sample_ready,
-    output reg [15:0]stack
+    output reg signed [15:0]stack
 );
     
     parameter S0 = 1'b0;
