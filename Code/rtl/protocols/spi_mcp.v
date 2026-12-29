@@ -1,6 +1,5 @@
 //Date - 16 - 12 - 26
 //Date - 23 - 12 - 26 (Making so that everything is in clk domain)
-//There is an offset of one, which can be fixed in future work
 
 module spi_mcp (
     input clk,
