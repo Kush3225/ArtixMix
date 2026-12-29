@@ -2,7 +2,7 @@
 //Date - 23 - 12 - 26 -> Now Latches input
 
 module i2s_pcm (
-    input clk,  //16.9344 Mhz (384*fs)
+    input pclk,  //16.9344 Mhz (384*fs) (pclk = protocol clk)
     input rst,
     input [23:0]in,
     output reg lrclk, //44.1Khz (fs)
@@ -12,12 +12,12 @@ module i2s_pcm (
 );
 
     localparam bclk_divider = 4'd3;
-    reg [3:0]div_bclk; //Divides clk by 8 to give bclk
+    reg [3:0]div_bclk; //Divides pclk by 8 to give bclk
     wire tick_bclk = (div_bclk == bclk_divider);
     wire bclk_rise = tick_bclk & ~bclk;
     wire bclk_fall = tick_bclk &  bclk;
 
-    always @(posedge clk)
+    always @(posedge pclk)
         begin
             if (rst) 
                 begin
@@ -36,7 +36,7 @@ module i2s_pcm (
     localparam [5:0]lrclk_divider = 5'd23;
     reg [5:0]div_lrclk; //divides bclk by 48
 
-    always @(posedge clk)
+    always @(posedge pclk)
         begin
             if (rst) 
                 begin
@@ -57,7 +57,7 @@ module i2s_pcm (
     localparam [4:0]no_of_bits = 5'd24;
     reg [4:0]read_pointer;
     
-    always @(posedge clk)
+    always @(posedge pclk)
         begin
             
             if (rst)
@@ -78,7 +78,7 @@ module i2s_pcm (
     //Sample_req
     //in_reg
     reg [23:0]in_reg;
-    always @(posedge clk)
+    always @(posedge pclk)
         
         begin
             sample_req <= 1'b0;
