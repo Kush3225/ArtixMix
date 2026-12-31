@@ -34,11 +34,14 @@ module tb_audio_chain;
     reg signed [11:0]in_adc_bpf_amp;
     reg signed [11:0]in_adc_hpf_amp;
     
-    wire signed [23:0]out;
-    wire signed [23:0]out_shifted = out;
+    //wire signed [23:0]out;
+    wire signed [23:0]out_left;
+    wire signed [23:0]out_right;
 
     integer infile;
-    integer outfile;
+    //integer outfile;
+    integer outfile_left;
+    integer outfile_right;
     reg [15:0] sample;
 
     audio_chain uut(
@@ -50,7 +53,9 @@ module tb_audio_chain;
         .in_adc_lpf_amp(in_adc_lpf_amp),
         .in_adc_bpf_amp(in_adc_bpf_amp),
         .in_adc_hpf_amp(in_adc_hpf_amp),
-        .out(out));
+        //.out(out)
+        .out_left(out_left),
+        .out_right(out_right));
 
     always #5 clk = ~clk;
 
@@ -67,14 +72,15 @@ module tb_audio_chain;
             in_adc_hpf_amp <= 12'h8FF;
 
             infile = $fopen("C:/Users/KUSH/ArtixMix/Code/input_song.txt", "r");
-            outfile = $fopen("C:/Users/KUSH/ArtixMix/Code/output_song.txt", "w");
+            outfile_left = $fopen("C:/Users/KUSH/ArtixMix/Code/output_song_left.txt", "w");
+            outfile_right = $fopen("C:/Users/KUSH/ArtixMix/Code/output_song_right.txt", "w");
 
             if (infile == 0) begin
                 $display("ERROR: Could not open input.txt");
                 $finish;
             end
 
-            if (outfile == 0) begin
+            if (outfile_left == 0 || outfile_right == 0) begin
                 $display("ERROR: Could not open output.txt");
                 $finish;
             end
@@ -83,17 +89,28 @@ module tb_audio_chain;
             @(negedge clk) rst = 0;
 
             // Read 24-bit binary samples
+            // input file order: L, R, L, R, ...
             while ($fscanf(infile, "%b\n", sample) == 1) begin
+                // left
                 @(negedge clk);
                 in_laptop = sample;
                 sample_en = 1;
                 @(posedge clk);
-                #1;
-                $fwrite(outfile, "%b\n", out_shifted);
+                #1 $fwrite(outfile_left, "%b\n", out_left);
+
+                // right
+                if ($fscanf(infile, "%b\n", sample) == 1) begin
+                    @(negedge clk);
+                    in_laptop = sample;
+                    @(posedge clk);
+                    #1 $fwrite(outfile_right, "%b\n", out_right);
+                end
             end
 
             $fclose(infile);
-            $fclose(outfile);
+            //$fclose(outfile);
+            $fclose(outfile_left);
+            $fclose(outfile_right);
 
             $display("Simulation completed.");
             $finish;

@@ -21,24 +21,25 @@ TB_DIR = CODE_DIR / 'sim' / 'tb'
 
 SRC = r"C:\Users\KUSH\ArtixMix\Code\song.mp3"
 SR = 44100
-MONO = True
-DURATION = 10
+MONO = False
+DURATION = 5
 
 y, sr = librosa.load(SRC, sr=SR, mono=MONO, duration= DURATION)
 
 input_file_name = 'input_song.txt'
-output_file_name = 'output_song.txt'
+output_file_name_left = 'output_song_left.txt'
+output_file_name_right = 'output_song_right.txt'
 
-'''N = len(y[0])
+N = len(y[0])
 input_array    = np.empty(2 * N, dtype=y.dtype)
 
 for i in range(N):
     input_array[2*i]     = y[0][i]   # left
     input_array[2*i + 1] = y[1][i]   # right
 
-common.write_q1_23_file(input_file_name, input_array)'''
+common.write_q1_15_file(input_file_name, input_array)
 
-common.write_q1_15_file(input_file_name, y)
+#common.write_q1_15_file(input_file_name, y)
 
 os.chdir(BASE_DIR)
 subprocess.run([
