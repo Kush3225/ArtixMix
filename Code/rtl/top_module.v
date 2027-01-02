@@ -18,14 +18,14 @@ module top_module (
     output lrclk,
     output bclk,
     output out,
-
-    //Test Signal
-    output signed [23:0]out_test
     
 );
     //UART Signals
     wire sample_en;
     wire signed [15:0]out_uart_rx;
+
+    //Audio Chain Signals
+    wire signed [23:0]out_left, out_right;
 
     //SPI Signals
     wire [7:0]flag;
@@ -48,7 +48,8 @@ module top_module (
         .in_adc_lpf_amp(in_adc_lpf_amp),
         .in_adc_bpf_amp(in_adc_bpf_amp),
         .in_adc_hpf_amp(in_adc_hpf_amp),
-        .out(out_test)
+        .out_left(out_left),
+        .out_right(out_right)
     );
 
     spi_mcp u_spi_mcp(
@@ -67,6 +68,17 @@ module top_module (
         .fifo_5(fifo_5),
         .fifo_6(fifo_6),
         .fifo_7(fifo_7)
+    );
+
+    i2s_pcm u_i2s_pcm(
+        .pclk(pclk),
+        .rst(rst),
+        .in_left(out_left),
+        .in_right(out_right),
+        .lrclk(lrclk),
+        .bclk(bclk),
+        .out(out),
+        .sample_req()
     );
 
 
