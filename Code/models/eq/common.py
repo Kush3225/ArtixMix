@@ -56,7 +56,7 @@ def write_q1_15_file(filename, samples):
 def generate_array(filename):
 
     with open(filename, 'r') as file:
-        output = [line.strip() for line in file]
+        output = [line.strip() for line in file if line.strip()]
 
     output = [
         int(x, 2) - (1 << 24) if x[0] == '1' else int(x, 2)

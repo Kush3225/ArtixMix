@@ -17,7 +17,7 @@ module top_module (
     input pclk,
     output lrclk,
     output bclk,
-    output out,
+    output out
     
 );
     //UART Signals
@@ -30,6 +30,9 @@ module top_module (
     //SPI Signals
     wire [7:0]flag;
     wire [11:0]in_adc_vol_control, in_adc_lpf_amp, in_adc_bpf_amp, in_adc_hpf_amp, fifo_4, fifo_5, fifo_6, fifo_7;
+
+    //I2S signals 
+    wire sample_req;
 
     uart_rx u_uart_rx(
         .clk(clk),
@@ -78,7 +81,7 @@ module top_module (
         .lrclk(lrclk),
         .bclk(bclk),
         .out(out),
-        .sample_req()
+        .sample_req(sample_req)
     );
 
 
