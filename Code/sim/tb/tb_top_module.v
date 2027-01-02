@@ -143,7 +143,11 @@ module tb_top_module;
             $dumpfile("top_module.vcd");
             $dumpvars(0, tb_top_module);
         end
-        for (k = 0; k < 8; k = k + 1) pot[k] = 12'h800;      // 0 dB
+        pot[0] = 12'h800;   // volume
+        pot[1] = 12'h800;   // LPF
+        pot[2] = 12'h800;   // BPF
+        pot[3] = 12'h800;   // HPF
+        
         fin = $fopen("input_song.txt", "r");
         fl  = $fopen("output_song_left.txt", "w");
         fr  = $fopen("output_song_right.txt", "w");
