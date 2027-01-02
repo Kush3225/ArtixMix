@@ -4,7 +4,8 @@
 module i2s_pcm (
     input pclk,  //16.9344 Mhz (384*fs) (pclk = protocol clk)
     input rst,
-    input [23:0]in,
+    input [23:0]in_left,
+    input [23:0]in_right,
     output reg lrclk, //44.1Khz (fs)
     output reg bclk, //2.1168 Mhz (48fs)
     output reg out,
@@ -33,7 +34,7 @@ module i2s_pcm (
         end
 
     //Setting up lrclk
-    localparam [5:0]lrclk_divider = 5'd23;
+    localparam [5:0]lrclk_divider = 6'd23;
     reg [5:0]div_lrclk; //divides bclk by 48
 
     always @(posedge pclk)
@@ -41,7 +42,7 @@ module i2s_pcm (
             if (rst) 
                 begin
                     lrclk <= 0;
-                    div_lrclk <= 4'b0;
+                    div_lrclk <= 5'b0;
                 end
             else if (bclk_fall)
                 begin
@@ -86,7 +87,8 @@ module i2s_pcm (
             else if(div_bclk == 4'b0 && div_lrclk == 5'b00 && bclk) 
                 begin
                     sample_req <= 1'b1;
-                    in_reg <= in;
+                    if(lrclk) in_reg <= in_right;
+                    else in_reg <= in_left;
                 end
         end
     

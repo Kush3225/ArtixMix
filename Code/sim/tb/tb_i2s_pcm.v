@@ -4,15 +4,16 @@ module tb_i2s_pcm;
 
     localparam real HALF_PERIOD = 29.5257;      // 16.9344 MHz
 
-    reg clk = 0;
+    reg pclk = 0;
     reg rst = 1;
-    reg [23:0] in = 0;
+    reg [23:0] in_left = 0;
+    reg [23:0] in_right = 0;
     wire lrclk, bclk, out, sample_req;
 
-    i2s_pcm uut (.clk(clk), .rst(rst), .in(in), .lrclk(lrclk),
+    i2s_pcm uut (.pclk(pclk), .rst(rst), .in_left(in_left), .in_right(in_right), .lrclk(lrclk),
                  .bclk(bclk), .out(out), .sample_req(sample_req));
 
-    always #(HALF_PERIOD) clk = ~clk;
+    always #(HALF_PERIOD) pclk = ~pclk;
 
     // ---------------- scoreboard ----------------
     integer checks = 0, errors = 0, shown = 0, at_start = 0;
@@ -39,28 +40,35 @@ module tb_i2s_pcm;
         end
     endtask
 
-    // ---------------- source model ----------------
-    // mode 0: new value at the start of each channel word (serializer alone)
-    // mode 1: new value 'latency' clocks after each sample_req
+    // ---------------- source model (channel 0 = left, 1 = right) ----------------
+    // mode 0: new value at the start of that channel's word (serializer alone)
+    // mode 1: new value 'latency' clocks after the sample_req that took that channel
     integer mode = 0, latency = 1;
-    reg [23:0] hist [0:3];                      // most recent samples issued
-    integer issued = 0, last_idx = -1;
+    reg [23:0] hist [0:7];                      // {channel, age}: 4 most recent per channel
+    integer issued [0:1];
+    integer last_idx [0:1];
 
-    task new_sample;
+    task new_sample(input ch);
         reg [23:0] v;
         begin
             v = $urandom;
-            hist[3] = hist[2]; hist[2] = hist[1]; hist[1] = hist[0]; hist[0] = v;
-            in <= v;
-            issued = issued + 1;
+            hist[{ch, 2'd3}] = hist[{ch, 2'd2}];
+            hist[{ch, 2'd2}] = hist[{ch, 2'd1}];
+            hist[{ch, 2'd1}] = hist[{ch, 2'd0}];
+            hist[{ch, 2'd0}] = v;
+            if (ch) in_right <= v;
+            else    in_left  <= v;
+            issued[ch] = issued[ch] + 1;
         end
     endtask
 
-    always @(lrclk) if (!rst && mode == 0) new_sample;
+    always @(lrclk) if (!rst && mode == 0) new_sample(lrclk);
 
-    always @(posedge clk) if (!rst && mode == 1 && sample_req === 1'b1) begin
-        repeat (latency - 1) @(posedge clk);
-        new_sample;
+    reg req_ch;
+    always @(posedge pclk) if (!rst && mode == 1 && sample_req === 1'b1) begin
+        req_ch = lrclk;                         // channel that was just latched
+        repeat (latency - 1) @(posedge pclk);
+        new_sample(req_ch);
     end
 
     // ---------------- I2S receiver (samples on BCK rising edge) -------------
@@ -76,13 +84,13 @@ module tb_i2s_pcm;
             if (edges > 1) begin
                 check(nbits == 24, "word is not 24 BCK long");
                 words = words + 1;
-                idx = -1;                       // which sample was this word?
+                idx = -1;                       // which sample of this channel was it?
                 for (i = 3; i >= 0; i = i - 1)
-                    if (shift === hist[i]) idx = issued - i;
-                check(idx >= 0, "word is a mix of two samples");
-                if (idx >= 0 && last_idx >= 0)
-                    check(idx == last_idx + 1, "sample repeated or skipped");
-                last_idx = idx;
+                    if (shift === hist[{lr_prev, i[1:0]}]) idx = issued[lr_prev] - i;
+                check(idx >= 0, "word is mixed or from the wrong channel");
+                if (idx >= 0 && last_idx[lr_prev] >= 0)
+                    check(idx == last_idx[lr_prev] + 1, "sample repeated or skipped");
+                last_idx[lr_prev] = idx;
             end
             nbits   = 0;
             lr_prev = lrclk;
@@ -94,7 +102,7 @@ module tb_i2s_pcm;
     reg seen_edge = 0;
     reg b_d, l_d, o_d, r_d;
 
-    always @(negedge clk) begin
+    always @(negedge pclk) begin
         if (rst) begin
             last_bfall = -1; last_lfall = -1; reqs = 0;
         end
@@ -134,18 +142,22 @@ module tb_i2s_pcm;
 
     // ---------------- tests ----------------
     task run(input integer m, input integer lat);
-        integer k;
+        integer c;
         begin
             rst = 1;
             mode = m; latency = lat;
-            repeat (50) @(negedge clk);
+            repeat (50) @(negedge pclk);
             shift = 0; nbits = 0; edges = 0; words = 0;
-            issued = 0; last_idx = -1; seen_edge = 0;
+            seen_edge = 0;
             lr_prev = 0; cyc = 0; b_d = 0; l_d = 0; o_d = 0; r_d = 0;
-            in = 24'hA73C5E;
-            hist[0] = in; hist[1] = 24'bx; hist[2] = 24'bx; hist[3] = 24'bx;
+            in_left  = 24'hA73C5E;
+            in_right = 24'h5C18E3;
+            for (c = 0; c < 8; c = c + 1) hist[c] = 24'bx;
+            hist[0] = in_left;                  // {left,  age 0}
+            hist[4] = in_right;                 // {right, age 0}
+            for (c = 0; c < 2; c = c + 1) begin issued[c] = 0; last_idx[c] = -1; end
             rst = 0;
-            repeat (384 * 50) @(negedge clk);
+            repeat (384 * 50) @(negedge pclk);
             check(words > 90, "too few words received");
         end
     endtask
